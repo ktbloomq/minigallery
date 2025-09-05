@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bloomquist Photo Gallery</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+    }
+
+    img {
+      max-height: 40vh;
+      margin: 0 1px;
+    }
+
+    .flex {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-around;
+    }
+
+    @media (max-width: 800px) {
+      img {
+        max-height: 95vh;
+        width: 100%;
+        object-fit: contain;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="photos" class="flex">
+  </div>
+  <footer style="width: 100%;">
+    <button id="loadMore" type="button" style="width: 100%; font-size: larger;">More</button>
+  </footer>
+  <script type="module">
+    const params = new URLSearchParams(document.location.search);
+    const album = params.get("album");
+    const photosElement = document.getElementById("photos");
+    const moreButton = document.getElementById("loadMore");
+
+    let start = 0;
+    let count = 10;
+
+    getImages();
+    moreButton.addEventListener("click", getImages);
+
+    // window.onscroll = async function (ev) {
+    //   if ((window.innerHeight + window.pageYOffset) >= document.body.offsetHeight) {
+    //     await getImages();
+    //   }
+    // };
+
+    async function getImages() {
+      const response = await fetch(`getPhotos.php?album=${album}&start=${start}&count=${count}`)
+      if (response.ok) {
+        const data = await response.json();
+        if(data.length<count) {
+          moreButton.remove();
+        }
+        data.forEach((image) => {
+          const imgLink = document.createElement("a");
+          imgLink.href = image;
+          const img = document.createElement("img");
+          img.src = image;
+          img.alt = "photo";
+          imgLink.appendChild(img);
+          photosElement.appendChild(imgLink);
+        });
+        start+= count;
+      }
+    }
+  </script>
+</body>
+
+</html>
